@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Throwaway Itchy Duck block-palette comparison for Wayfinder decision Prototype the beginner and advanced block palette.">
+  <title>Itchy Duck palette prototype</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17212b;
+      --muted: #617080;
+      --canvas: #eef3f7;
+      --paper: #ffffff;
+      --line: #cbd5df;
+      --editor: #f7f9fb;
+      --core: #087268;
+      --core-dark: #087268;
+      --advanced: #6554c0;
+      --advanced-dark: #5141a8;
+      --motion: #1f64bd;
+      --looks: #7242c4;
+      --sound: #a83ca8;
+      --sense: #287b9e;
+      --event: #956a00;
+      --safety: #b83232;
+      --shadow: 0 18px 48px rgba(33, 48, 61, .16);
+      --r-sm: 8px;
+      --r-md: 14px;
+      --s-1: 4px;
+      --s-2: 8px;
+      --s-3: 12px;
+      --s-4: 16px;
+      --s-5: 20px;
+      --s-6: 24px;
+      --s-8: 32px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(150deg, #e7f0f4 0%, var(--canvas) 48%, #ece9f7 100%);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+
+    button { font: inherit; }
+    button:focus-visible { outline: 3px solid #101820; outline-offset: 3px; }
+
+    .page { width: min(1440px, 100%); margin: 0 auto; padding: var(--s-6) var(--s-6) 112px; }
+    .intro { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-6); align-items: end; margin-bottom: var(--s-5); }
+    .kicker { margin: 0 0 var(--s-2); color: var(--advanced-dark); font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    h1 { max-width: 760px; margin: 0; font-size: clamp(1.7rem, 3vw, 2.7rem); line-height: 1.08; letter-spacing: -.035em; }
+    .intro p:not(.kicker) { max-width: 720px; margin: var(--s-3) 0 0; color: var(--muted); }
+    .scope-note { max-width: 360px; padding: var(--s-4); border: 1px solid rgba(101,84,192,.28); border-radius: var(--r-md); background: rgba(255,255,255,.72); color: var(--muted); font-size: .86rem; }
+    .scope-note strong { color: var(--ink); }
+
+    .prototype {
+      min-height: 680px;
+      overflow: hidden;
+      border: 1px solid rgba(23,33,43,.18);
+      border-radius: 18px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+    .appbar { display: flex; align-items: center; gap: var(--s-4); min-height: 52px; padding: 0 var(--s-4); background: #2f3a48; color: white; }
+    .mark { display: inline-flex; align-items: center; gap: var(--s-2); font-weight: 800; letter-spacing: -.01em; }
+    .duck-dot { width: 20px; height: 20px; border-radius: 50% 50% 42% 45%; background: #ffd84d; border: 2px solid #17212b; box-shadow: 8px 1px 0 -5px #f39032; }
+    .appbar-meta { margin-left: auto; color: #d6dee7; font-size: .82rem; }
+    .connection { display: inline-flex; align-items: center; gap: 7px; padding: 5px 9px; border-radius: 999px; background: rgba(15,143,131,.24); color: #c9fff8; }
+    .connection::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #5ee8d9; }
+
+    .workspace { display: grid; grid-template-columns: 154px minmax(300px, 430px) minmax(360px, 1fr); min-height: 628px; }
+    .categories { padding: var(--s-3) var(--s-2); border-right: 1px solid var(--line); background: #fbfcfd; }
+    .cat-group-label { margin: var(--s-3) var(--s-2) var(--s-1); color: var(--muted); font-size: .67rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+    .category { width: 100%; display: flex; align-items: center; gap: 9px; padding: 9px 10px; border: 0; border-radius: 9px; background: transparent; color: var(--ink); text-align: left; font-size: .82rem; font-weight: 680; }
+    .category.active { background: #e5f4f2; color: #075e56; }
+    .category.advanced-active { background: #eeebfb; color: #43348f; }
+    .cat-swatch { width: 11px; height: 11px; flex: 0 0 auto; border-radius: 4px; background: var(--swatch, var(--core)); }
+    .category-count { margin-left: auto; color: var(--muted); font-size: .68rem; font-variant-numeric: tabular-nums; }
+    .category-divider { height: 1px; margin: var(--s-3) var(--s-2); background: var(--line); }
+
+    .palette { overflow: auto; padding: var(--s-5); border-right: 1px solid var(--line); background: var(--editor); }
+    .palette-head { display: flex; justify-content: space-between; gap: var(--s-4); align-items: start; margin-bottom: var(--s-5); }
+    .palette h2 { margin: 0; font-size: 1.04rem; letter-spacing: -.015em; }
+    .palette-head p { margin: var(--s-1) 0 0; color: var(--muted); font-size: .76rem; }
+    .tier { display: inline-flex; flex: 0 0 auto; align-items: center; border-radius: 999px; padding: 5px 9px; color: white; background: var(--core); font-size: .68rem; font-weight: 800; }
+    .tier.adv { background: var(--advanced); }
+    .group-title { margin: var(--s-5) 0 var(--s-2); color: var(--muted); font-size: .68rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+    .group-title:first-of-type { margin-top: 0; }
+    .block { display: table; max-width: 100%; margin: 8px 0; padding: 8px 14px 9px; border: 1px solid rgba(0,0,0,.16); border-bottom-width: 3px; border-radius: 9px; background: var(--block, var(--core)); color: white; font-size: .79rem; font-weight: 680; text-shadow: 0 1px rgba(0,0,0,.2); }
+    .block.hat { border-radius: 16px 9px 9px 9px; }
+    .block.reporter { border-radius: 999px; }
+    .block.boolean { border-radius: 4px 16px; }
+    .slot { display: inline-block; margin: -2px 2px; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,.92); color: #25303b; text-shadow: none; font-weight: 600; }
+    .caret { padding-left: 3px; font-size: .72em; }
+    .notice { margin-top: var(--s-5); padding: var(--s-3); border-left: 4px solid var(--safety); border-radius: 0 var(--r-sm) var(--r-sm) 0; background: #fff1f0; color: #6e2929; font-size: .75rem; }
+
+    .stage { position: relative; display: grid; place-items: center; overflow: hidden; padding: var(--s-6); background-color: #f8fafc; background-image: linear-gradient(#e7edf2 1px, transparent 1px), linear-gradient(90deg, #e7edf2 1px, transparent 1px); background-size: 24px 24px; }
+    .script { width: min(420px, 88%); padding: var(--s-6); border: 1px solid var(--line); border-radius: var(--r-md); background: rgba(255,255,255,.94); box-shadow: 0 12px 32px rgba(37,49,61,.12); }
+    .script-label { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-4); color: var(--muted); font-size: .75rem; }
+    .script .block { margin: -1px 0; border-radius: 6px; }
+    .script .block:first-of-type { border-radius: 16px 8px 6px 6px; }
+    .script-caption { margin: var(--s-4) 0 0; color: var(--muted); font-size: .74rem; }
+
+    .variant { display: none; }
+    .variant.active { display: block; }
+    .variant-summary { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-4); }
+    .principle { padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.8); color: var(--muted); font-size: .75rem; }
+
+    .switcher { position: sticky; z-index: 20; top: var(--s-2); display: grid; grid-template-columns: 42px minmax(240px, auto) 42px auto; align-items: center; gap: 5px; width: max-content; max-width: 100%; margin: 0 auto var(--s-4); padding: 6px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; background: #17212b; box-shadow: 0 14px 38px rgba(17,27,38,.3); color: white; }
+    .switcher button { min-height: 38px; border: 0; border-radius: 999px; cursor: pointer; color: inherit; background: transparent; }
+    .switcher button:hover { background: rgba(255,255,255,.12); }
+    .variant-label { padding: 0 var(--s-3); text-align: center; font-size: .82rem; font-weight: 760; white-space: nowrap; }
+    .choose { padding: 0 var(--s-4) !important; background: var(--core) !important; font-weight: 800; }
+    .choose:hover { background: var(--core-dark) !important; }
+
+    @media (max-width: 980px) {
+      .intro { grid-template-columns: 1fr; }
+      .scope-note { max-width: none; }
+      .workspace { grid-template-columns: 132px minmax(300px, 1fr); }
+      .stage { display: none; }
+      .category-count { display: none; }
+    }
+    @media (max-width: 620px) {
+      .page { padding: var(--s-4) var(--s-3) 132px; }
+      .appbar-meta { display: none; }
+      .workspace { grid-template-columns: minmax(0, 1fr); }
+      .categories { display: flex; flex-wrap: wrap; gap: var(--s-1); overflow: visible; padding: var(--s-2); border-right: 0; border-bottom: 1px solid var(--line); }
+      .cat-group-label, .category-divider { display: none; }
+      .category { width: auto; flex: 0 0 auto; padding: 8px 9px; font-size: .71rem; white-space: nowrap; }
+      .category-count { display: none; }
+      .palette { padding: var(--s-4) var(--s-3); }
+      .block { max-width: 100%; overflow-wrap: anywhere; }
+      .switcher { top: var(--s-1); grid-template-columns: 38px minmax(158px, auto) 38px; border-radius: 18px; }
+      .switcher .choose { grid-column: 1 / -1; }
+      .variant-label { font-size: .72rem; white-space: normal; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .category, .switcher button { transition: background-color 140ms ease, color 140ms ease; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="kicker">Wayfinder prototype · throwaway</p>
+        <h1 id="page-title">How should Core and Advanced blocks share one extension?</h1>
+        <p>Flip through three information structures. Judge how quickly a first-time author can start, then whether an advanced author can find precise targeting and diagnostics without a hidden mode.</p>
+        <div class="variant-summary" aria-label="Decision constraints">
+          <span class="principle">Core targets the selected duck</span>
+          <span class="principle">Advanced can target named ducks</span>
+          <span class="principle">No raw or administrative controls</span>
+          <span class="principle">Block copy is illustrative, not frozen</span>
+        </div>
+      </div>
+      <aside class="scope-note"><strong>This ticket decides palette structure and capability families.</strong> Exact opcodes, argument units, event semantics, and connection flows remain for later Wayfinder decisions.</aside>
+    </section>
+
+    <nav class="switcher" aria-label="Prototype variants">
+      <button type="button" id="previous" aria-label="Previous variant">←</button>
+      <div class="variant-label" id="variant-label">B — Single flyout capability sections</div>
+      <button type="button" id="next" aria-label="Next variant">→</button>
+      <button type="button" class="choose" id="choose" data-choice="B-single-flyout-capability-sections" aria-pressed="true">B selected</button>
+    </nav>
+
+    <section class="prototype" aria-live="polite">
+      <div class="appbar">
+        <div class="mark"><span class="duck-dot" aria-hidden="true"></span> Itchy Duck</div>
+        <div class="appbar-meta">TurboWarp Desktop · Project: Duck Parade</div>
+        <div class="connection">Mabel selected</div>
+      </div>
+
+      <div class="variant" data-variant="A">
+        <div class="workspace">
+          <nav class="categories" aria-label="Variant A block categories">
+            <div class="cat-group-label">Core</div>
+            <div class="category active"><span class="cat-swatch" style="--swatch:var(--motion)"></span>Move <span class="category-count">7</span></div>
+            <div class="category"><span class="cat-swatch" style="--swatch:var(--looks)"></span>Behave <span class="category-count">8</span></div>
+            <div class="category"><span class="cat-swatch" style="--swatch:var(--sound)"></span>Sound <span class="category-count">6</span></div>
+            <div class="category"><span class="cat-swatch" style="--swatch:var(--sense)"></span>Sense <span class="category-count">9</span></div>
+            <div class="category"><span class="cat-swatch" style="--swatch:var(--event)"></span>Events <span class="category-count">6</span></div>
+            <div class="category-divider"></div>
+            <div class="cat-group-label">Advanced</div>
+            <div class="category"><span class="cat-swatch" style="--swatch:var(--advanced)"></span>Ducks <span class="category-count">8</span></div>
+            <div class="category"><span class="cat-swatch" style="--swatch:var(--advanced)"></span>Actions <span class="category-count">7</span></div>
+            <div class="category"><span class="cat-swatch" style="--swatch:var(--advanced)"></span>Telemetry <span class="category-count">12</span></div>
+            <div class="category"><span class="cat-swatch" style="--swatch:var(--advanced)"></span>Errors <span class="category-count">7</span></div>
+          </nav>
+          <div class="palette">
+            <div class="palette-head"><div><h2>Move</h2><p>Every block acts on selected duck Mabel.</p></div><span class="tier">Core</span></div>
+            <div class="group-title">Everyday movement</div>
+            <div class="block" style="--block:var(--motion)">move <span class="slot">forward <span class="caret">▼</span></span> at <span class="slot">30</span> %</div>
+            <div class="block" style="--block:var(--motion)">turn <span class="slot">left <span class="caret">▼</span></span> at <span class="slot">30</span> %</div>
+            <div class="block" style="--block:var(--motion)">move for <span class="slot">1</span> seconds and wait</div>
+            <div class="group-title">Safe interruption</div>
+            <div class="block" style="--block:var(--safety)">stop selected duck now</div>
+            <div class="group-title">Advanced family preview</div>
+            <div class="block" style="--block:var(--advanced)">start <span class="slot">ground pick <span class="caret">▼</span></span> on <span class="slot">Pip <span class="caret">▼</span></span></div>
+            <div class="block reporter" style="--block:var(--advanced)">battery level of <span class="slot">Pip <span class="caret">▼</span></span></div>
+            <div class="block reporter" style="--block:var(--advanced)">last command error for <span class="slot">Pip <span class="caret">▼</span></span></div>
+            <div class="notice"><strong>Deliberately absent:</strong> joint power, direct servo targets, raw JSON-RPC, reboot, updates, and Wi-Fi administration.</div>
+          </div>
+          <div class="stage">
+            <div class="script">
+              <div class="script-label"><span>Beginner journey</span><span>Selected duck only</span></div>
+              <div class="block hat" style="--block:var(--event)">when selected duck connects</div>
+              <div class="block" style="--block:var(--looks)">do <span class="slot">greet <span class="caret">▼</span></span> and wait</div>
+              <div class="block" style="--block:var(--motion)">move for <span class="slot">1</span> seconds and wait</div>
+              <div class="block" style="--block:var(--safety)">stop selected duck now</div>
+              <p class="script-caption">Task-first categories keep beginner vocabulary short; advanced capability families sit below a visible divider.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="variant" data-variant="B">
+        <div class="workspace">
+          <nav class="categories" aria-label="TurboWarp extension categories">
+            <div class="cat-group-label">Extensions</div>
+            <div class="category active"><span class="cat-swatch"></span>Itchy Duck <span class="category-count">78</span></div>
+          </nav>
+          <div class="palette">
+            <div class="palette-head"><div><h2>Itchy Duck blocks</h2><p>One extension flyout, ordered by capability.</p></div><span class="tier">Chosen</span></div>
+            <div class="group-title">Connection and safety · Core</div>
+            <div class="block hat" style="--block:var(--event)">when selected duck connects</div>
+            <div class="block boolean" style="--block:var(--sense)">selected duck connected?</div>
+            <div class="block" style="--block:var(--safety)">stop selected duck now</div>
+            <div class="group-title">Movement · Core selected duck</div>
+            <div class="block" style="--block:var(--motion)">move <span class="slot">forward <span class="caret">▼</span></span> at <span class="slot">30</span> %</div>
+            <div class="block" style="--block:var(--motion)">turn <span class="slot">left <span class="caret">▼</span></span> at <span class="slot">30</span> %</div>
+            <div class="group-title">Movement · Advanced named duck</div>
+            <div class="block" style="--block:var(--advanced)">set <span class="slot">Pip <span class="caret">▼</span></span> velocity x <span class="slot">0.2</span> y <span class="slot">0</span> yaw <span class="slot">0</span></div>
+            <div class="block reporter" style="--block:var(--advanced)">movement limit reason for <span class="slot">Pip <span class="caret">▼</span></span></div>
+            <div class="group-title">Behavior and sound · Core</div>
+            <div class="block" style="--block:var(--looks)">do <span class="slot">greet <span class="caret">▼</span></span> and wait</div>
+            <div class="block" style="--block:var(--sound)">play <span class="slot">chirp <span class="caret">▼</span></span></div>
+            <div class="group-title">Sensors · Core then Advanced</div>
+            <div class="block reporter" style="--block:var(--sense)">battery level</div>
+            <div class="block reporter" style="--block:var(--advanced)">telemetry value <span class="slot">battery <span class="caret">▼</span></span> of <span class="slot">Pip <span class="caret">▼</span></span></div>
+            <div class="group-title">Duck status and errors · Advanced</div>
+            <div class="block reporter" style="--block:var(--advanced)">last command error for <span class="slot">Pip <span class="caret">▼</span></span></div>
+            <div class="notice"><strong>Chosen structure:</strong> Core comes first inside each capability; Advanced targeting and diagnostics stay visible beside the concepts they extend.</div>
+          </div>
+          <div class="stage">
+            <div class="script">
+              <div class="script-label"><span>Shipped-extension pattern</span><span>One category and flyout</span></div>
+              <div class="block hat" style="--block:var(--event)">when selected duck connects</div>
+              <div class="block" style="--block:var(--motion)">move <span class="slot">forward <span class="caret">▼</span></span> at <span class="slot">30</span> %</div>
+              <div class="block reporter" style="--block:var(--advanced)">movement limit reason for <span class="slot">Pip <span class="caret">▼</span></span></div>
+              <p class="script-caption">Visible capability headings create local Core-to-Advanced progression without a hidden mode or a second extension ID.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="variant" data-variant="C">
+        <div class="workspace">
+          <nav class="categories" aria-label="Variant C block categories">
+            <div class="cat-group-label">Itchy Duck</div>
+            <div class="category active"><span class="cat-swatch"></span>Core <span class="category-count">36</span></div>
+            <div class="category advanced-active"><span class="cat-swatch" style="--swatch:var(--advanced)"></span>Advanced <span class="category-count">42</span></div>
+            <div class="category-divider"></div>
+            <div class="category"><span class="cat-swatch" style="--swatch:var(--event)"></span>Events <span class="category-count">10</span></div>
+            <div class="category"><span class="cat-swatch" style="--swatch:var(--safety)"></span>Stop <span class="category-count">2</span></div>
+          </nav>
+          <div class="palette">
+            <div class="palette-head"><div><h2>Core shelf</h2><p>Everything a beginner needs in one scroll.</p></div><span class="tier">Core</span></div>
+            <div class="group-title">Move</div>
+            <div class="block" style="--block:var(--motion)">move <span class="slot">forward <span class="caret">▼</span></span> at <span class="slot">30</span> %</div>
+            <div class="block" style="--block:var(--motion)">move for <span class="slot">1</span> seconds and wait</div>
+            <div class="group-title">Behave and sound</div>
+            <div class="block" style="--block:var(--looks)">do <span class="slot">kick left <span class="caret">▼</span></span> and wait</div>
+            <div class="block" style="--block:var(--sound)">play <span class="slot">greet <span class="caret">▼</span></span></div>
+            <div class="group-title">Sense</div>
+            <div class="block reporter" style="--block:var(--sense)">battery level</div>
+            <div class="block boolean" style="--block:var(--sense)">selected duck fallen?</div>
+            <div class="group-title">Advanced shelf preview</div>
+            <div class="block" style="--block:var(--advanced)">start <span class="slot">ground pick <span class="caret">▼</span></span> on <span class="slot">Pip <span class="caret">▼</span></span></div>
+            <div class="block reporter" style="--block:var(--advanced)">telemetry value <span class="slot">battery <span class="caret">▼</span></span> of <span class="slot">Pip <span class="caret">▼</span></span></div>
+            <div class="block reporter" style="--block:var(--advanced)">last command error for <span class="slot">Pip <span class="caret">▼</span></span></div>
+            <div class="notice"><strong>Trade-off:</strong> the fewest categories produce the longest palettes and weakest concept-level wayfinding.</div>
+          </div>
+          <div class="stage">
+            <div class="script">
+              <div class="script-label"><span>Smallest navigation</span><span>Longest scroll</span></div>
+              <div class="block hat" style="--block:var(--event)">when selected duck connects</div>
+              <div class="block" style="--block:var(--looks)">do <span class="slot">greet <span class="caret">▼</span></span> and wait</div>
+              <div class="block reporter" style="--block:var(--sense)">battery level</div>
+              <div class="block" style="--block:var(--safety)">stop selected duck now</div>
+              <p class="script-caption">Two shelves make the audience split unmistakable, but flatten movement, sound, sensing, and diagnostics into long catch-all lists.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const variants = [
+        { key: 'A', name: 'Layered task categories', choice: 'A-layered-task-categories' },
+        { key: 'B', name: 'Single flyout capability sections', choice: 'B-single-flyout-capability-sections' },
+        { key: 'C', name: 'Two visible shelves', choice: 'C-two-visible-shelves' }
+      ];
+      const label = document.getElementById('variant-label');
+      const choose = document.getElementById('choose');
+
+      const currentIndex = () => {
+        const key = new URL(location.href).searchParams.get('variant') || 'B';
+        const index = variants.findIndex(item => item.key === key.toUpperCase());
+        return index < 0 ? 0 : index;
+      };
+
+      const render = (index) => {
+        const item = variants[(index + variants.length) % variants.length];
+        document.querySelectorAll('.variant').forEach(node => node.classList.toggle('active', node.dataset.variant === item.key));
+        label.textContent = `${item.key} — ${item.name}`;
+        choose.textContent = `Choose ${item.key}`;
+        choose.dataset.choice = item.choice;
+        choose.setAttribute('aria-pressed', 'false');
+        const url = new URL(location.href);
+        url.searchParams.set('variant', item.key);
+        history.replaceState({}, '', url);
+      };
+
+      const cycle = (delta) => render(currentIndex() + delta);
+      document.getElementById('previous').addEventListener('click', () => cycle(-1));
+      document.getElementById('next').addEventListener('click', () => cycle(1));
+      document.addEventListener('keydown', event => {
+        const target = event.target;
+        if (target instanceof HTMLElement && (target.matches('input, textarea, [contenteditable]'))) return;
+        if (event.key === 'ArrowLeft') { event.preventDefault(); cycle(-1); }
+        if (event.key === 'ArrowRight') { event.preventDefault(); cycle(1); }
+      });
+      choose.addEventListener('click', () => {
+        choose.textContent = `${variants[currentIndex()].key} selected`;
+        choose.setAttribute('aria-pressed', 'true');
+        if (window.brainstorm) window.brainstorm.choice(choose.dataset.choice, { screen: 'block-palette' });
+      });
+      render(currentIndex());
+    })();
+  </script>
+</body>
+</html>
